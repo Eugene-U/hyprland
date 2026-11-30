@@ -55,6 +55,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("mako")
     hl.exec_cmd("hyprpaper")
+
+    for _, monitor in ipairs(localconf.monitors or {}) do
+        if type(monitor.output) == "string" and monitor.output ~= "" then
+            hl.exec_cmd("hyprglaze --output " .. monitor.output .. " &")
+        end
+    end
+
     hl.exec_cmd("eww --config ~/.config/eww open-many bar-left bar-right")
     hl.timer(function()
         local monitor = hl.get_active_monitor()
