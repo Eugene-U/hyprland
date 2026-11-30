@@ -8,7 +8,7 @@ local function load_local()
     if not file then return { env = {}, monitors = {} } end
     file:close()
 
-    local chunk, err = loadfile(path)               -- не require: изменения подхватываются при reload
+    local chunk, err = loadfile(path)
     if not chunk then
         print("hyprland: local.lua: " .. tostring(err))
         return { env = {}, monitors = {} }
@@ -58,7 +58,7 @@ hl.on("hyprland.start", function()
 
     for _, monitor in ipairs(localconf.monitors or {}) do
         if type(monitor.output) == "string" and monitor.output ~= "" then
-            hl.exec_cmd("hyprglaze --output " .. monitor.output .. " &")
+            hl.exec_cmd(string.format("sh -c 'sleep 2; hyprglaze --output %s'", monitor.output))
         end
     end
 
@@ -123,13 +123,11 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle", mode = 
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 
--- Перемещение фокуса стрелками
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- Переключение воркспейсов (SUPER + 1..0) и перенос окна (SUPER + SHIFT + 1..0)
 package.path = package.path .. ";./?.lua;./?/init.lua"
 local smw = require("plugins.split-monitor-workspaces")
 
@@ -157,7 +155,6 @@ end
 hl.bind(mainMod .. " + mouse:275", smw.cycle_workspaces("prev"))
 hl.bind(mainMod .. " + mouse:276", smw.cycle_workspaces("next"))
 
--- Перетаскивание/ресайз окна мышью
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
