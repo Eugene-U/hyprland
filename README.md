@@ -1,16 +1,18 @@
 # Hyprland config
 
-Личная конфигурация Hyprland (проверено на **Hyprland 0.57.2**). Основной конфиг написан на **Lua** (`hyprland.lua`), обои — через `hyprpaper`. Воркспейсы разделены по мониторам с помощью Lua-пакета **split-monitor-workspaces**.
+Личная конфигурация Hyprland (проверено на **Hyprland 0.57.2**). Основной конфиг написан на **Lua** (`hyprland.lua`). Статичные обои — через `hyprpaper`, шейдерные — через `hyprglaze` (по экземпляру на монитор). Воркспейсы разделены по мониторам с помощью Lua-пакета **split-monitor-workspaces**.
 
 ## Файлы
 
 | Файл | Назначение |
 | --- | --- |
 | `hyprland.lua` | Основной конфиг: загрузка локальных настроек, автозапуск, ввод, оформление, бинды, правила окон |
+| `hyprland.conf` | Пустой файл-заглушка Hyprland 0.57 (вся конфигурация — в `hyprland.lua`) |
 | `local.lua` | Локальные настройки машины: переменные окружения и мониторы (в git не попадает) |
 | `local.lua.example` | Шаблон для `local.lua` |
-| `hyprpaper.conf` | Обои для всех мониторов (`hyprpaper`) |
-| `plugins/split-monitor-workspaces/` | Lua-пакет `split-monitor-workspaces` — независимые воркспейсы на каждом мониторе |
+| `hyprpaper.conf` | Статичные обои для всех мониторов (`hyprpaper`) |
+| `hyprlock.conf` | Экран блокировки (`hyprlock`): фон, часы, поле пароля, индикатор раскладки |
+| `plugins/split-monitor-workspaces/` | Lua-пакет `split-monitor-workspaces` — независимые воркспейсы на каждом мониторе (в git не попадает) |
 
 При первом запуске на новой машине создайте локальный конфиг из шаблона:
 
@@ -18,8 +20,9 @@
 cp ~/.config/hypr/local.lua.example ~/.config/hypr/local.lua
 ```
 
-`local.lua` находится в `.gitignore`, поэтому правки мониторов и окружения не попадают
-в репозиторий.
+`local.lua` и `plugins/` находятся в `.gitignore`, поэтому правки мониторов и окружения
+не попадают в репозиторий, а пакет `split-monitor-workspaces` устанавливается отдельно
+(см. раздел «Воркспейсы»).
 
 ## Мониторы
 
@@ -105,11 +108,13 @@ env = {
 
 - `systemctl --user start hyprpolkitagent` — агент аутентификации Polkit;
 - `mako` — демон уведомлений;
-- `hyprpaper` — обои;
+- `hyprpaper` — статичные обои;
+- `hyprglaze --output <монитор>` — шейдерные обои, отдельный экземпляр на каждый монитор
+  из `localconf.monitors` (с задержкой 2 с, чтобы Hyprland успел подняться);
 - `eww --config ~/.config/eww open-many bar-left bar-right` — виджеты (два бара).
 
-При старте и при смене фокуса монитора (`monitor.focused`) в `eww` отправляется
-переменная `active_monitor` с именем активного монитора.
+При старте (через таймер 1 с) и при смене фокуса монитора (`monitor.focused`) в `eww`
+отправляется переменная `active_monitor` с именем активного монитора.
 
 ## Ввод
 
@@ -133,7 +138,7 @@ env = {
 | `SUPER + Q` | Терминал (`kitty`) |
 | `SUPER + R` | Меню приложений (`~/.config/wofi/launch.sh`) |
 | `SUPER + C` | Закрыть окно |
-| `SUPER + L` | Заблокировать экран (`hyprlock`) |
+| `SUPER + L` | Заблокировать экран (`hyprlock`, см. «Экран блокировки») |
 | `SUPER + F` | Полноэкранный режим (toggle) |
 | `SUPER + V` | Плавающее окно (toggle) |
 | `SUPER + SHIFT + E` | Выйти из Hyprland |
@@ -151,10 +156,27 @@ env = {
 
 ## Обои
 
-`hyprpaper.conf`:
+Используются два демона обоев одновременно:
 
-- `splash = false`, `ipc = true`;
-- изображение `/home/eugene/Images/wallpaper.jpg`, `fit_mode = cover`, применяется ко всем мониторам (`monitor = *`).
+- **`hyprpaper`** — статичная картинка. `hyprpaper.conf`:
+  - `splash = false`, `ipc = true`;
+  - изображение `/home/eugene/Images/wallpaper.jpg`, `fit_mode = cover`, применяется ко всем мониторам (`monitor = *`).
+- **`hyprglaze`** — шейдерные/динамические обои. Запускается из `hyprland.lua` отдельным
+  процессом на каждый монитор (`hyprglaze --output <монитор>`). Настройки читаются из
+  `~/.config/hypr/hyprglaze.toml` (если файла нет — используются значения по умолчанию);
+  файл локальный и в репозиторий не входит. Эффект задаётся в конфиге или флагом
+  `--effect`, тема — `--set-theme` (сохраняется в конфиг), изменения подхватываются на лету.
+
+## Экран блокировки
+
+`SUPER + L` запускает `hyprlock`, который читает `hyprlock.conf`:
+
+- фон — `path = screenshot` (снимок текущего рабочего стола, включая шейдерные обои),
+  с блюром, затемнением (`brightness = 0.55`) и вибрацией; запасной цвет — `rgba(191724ff)`;
+- часы (обновление раз в секунду) и дата (`ru_RU.UTF-8`), шрифт `JetBrainsMono Nerd Font`;
+- поле пароля с сообщениями о неверном пароле и включённом Caps Lock;
+- индикатор раскладки `$LAYOUT[EN,RU]` — клик по нему переключает раскладку
+  (`hyprctl switchxkblayout all next`).
 
 ## Перезагрузка конфига
 
@@ -172,8 +194,19 @@ hyprctl configerrors          # показать ошибки, если что-�
 hyprctl hyprpaper reload ,/home/eugene/Images/wallpaper.jpg
 ```
 
+`hyprglaze` перечитывает `hyprglaze.toml` на лету. Если нужно перезапустить экземпляры
+(например, после смены набора мониторов), завершите старые процессы и запустите заново:
+
+```bash
+pkill hyprglaze
+hyprglaze --output HDMI-A-1 &
+hyprglaze --output DP-1 &
+```
+
 ## Зависимости
 
-`hyprland`, `hyprpaper`, `hyprlock`, `kitty`, `wofi`, `mako`, `eww`, `hyprpolkitagent`
-(через systemd-пользовательский сервис), а также `git` — для установки Lua-пакета
-`split-monitor-workspaces`.
+`hyprland`, `hyprpaper`, `hyprglaze` (AUR `hyprglaze-git` или сборка из исходников;
+требует Hyprland 0.55+ с `hyprland.lua`), `hyprlock`, `kitty`, `wofi`, `mako`, `eww`,
+`hyprpolkitagent` (через systemd-пользовательский сервис),
+шрифт `JetBrainsMono Nerd Font` (для `hyprlock`), а также `git` — для установки
+Lua-пакета `split-monitor-workspaces`.
