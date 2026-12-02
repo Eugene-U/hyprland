@@ -1,0 +1,9 @@
+effect = "starfield"
+theme = "Rosé Pine"
+
+[transition]
+duration = 0.25
+
+[starfield]
+stars = 2500
+jumps = false

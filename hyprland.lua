@@ -54,11 +54,10 @@ hl.animation({ leaf = "layersOut", enabled = true, speed = 2, bezier = "default"
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("mako")
-    hl.exec_cmd("hyprpaper")
 
     for _, monitor in ipairs(localconf.monitors or {}) do
         if type(monitor.output) == "string" and monitor.output ~= "" then
-            hl.exec_cmd(string.format("sh -c 'sleep 2; hyprglaze --output %s'", monitor.output))
+            hl.exec_cmd(string.format("sh -c 'sleep 1; hyprglaze --output %s'", monitor.output))
         end
     end
 
