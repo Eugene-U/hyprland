@@ -24,12 +24,14 @@ local function load_local()
 end
 
 local localconf = load_local()
+local monitors = localconf.monitors or {}
+local windows, args = {}, {}
 
 for name, value in pairs(localconf.env or {}) do
     hl.env(name, value)
 end
 
-for _, monitor in ipairs(localconf.monitors or {}) do
+for _, monitor in ipairs(monitors) do
     hl.monitor(monitor)
 end
 
@@ -55,19 +57,25 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("mako")
 
-    for _, monitor in ipairs(localconf.monitors or {}) do
+    for _, monitor in ipairs(monitors) do
         if type(monitor.output) == "string" and monitor.output ~= "" then
             hl.exec_cmd(string.format("sh -c 'sleep 1; hyprglaze --output %s'", monitor.output))
         end
     end
 
-    hl.exec_cmd("eww --config ~/.config/eww open-many bar-left bar-right")
-    hl.timer(function()
-        local monitor = hl.get_active_monitor()
-        if monitor then
-            hl.exec_cmd("eww update active_monitor=" .. monitor.name)
+    for i, window in ipairs({ "bar-left", "bar-right" }) do
+        local monitor = monitors[i]
+        if monitor and type(monitor.output) == "string" and monitor.output ~= "" then
+            windows[#windows + 1] = window
+            args[#args + 1] = string.format("--arg '%s:monitor_name=%s'", window, monitor.output)
+            args[#args + 1] = string.format("--arg '%s:screen=%d'", window, i - 1)
         end
-    end, { timeout = 1000, type = "oneshot" })
+    end
+
+    if #windows > 0 then
+        hl.exec_cmd("eww --config ~/.config/eww open-many "
+            .. table.concat(windows, " ") .. " " .. table.concat(args, " "))
+    end
 end)
 
 -------------------
