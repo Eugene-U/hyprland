@@ -63,18 +63,14 @@ hl.on("hyprland.start", function()
         end
     end
 
-    for i, window in ipairs({ "bar-left", "bar-right" }) do
-        local monitor = monitors[i]
-        if monitor and type(monitor.output) == "string" and monitor.output ~= "" then
-            windows[#windows + 1] = window
-            args[#args + 1] = string.format("--arg '%s:monitor_name=%s'", window, monitor.output)
-            args[#args + 1] = string.format("--arg '%s:screen=%d'", window, i - 1)
+    for i, monitor in ipairs(monitors) do
+        if type(monitor.output) == "string" and monitor.output ~= "" then
+            hl.exec_cmd(string.format(
+                "~/.config/eww/scripts/start.sh '%s' %d",
+                monitor.output,
+                i - 1
+            ))
         end
-    end
-
-    if #windows > 0 then
-        hl.exec_cmd("eww --config ~/.config/eww open-many "
-            .. table.concat(windows, " ") .. " " .. table.concat(args, " "))
     end
 end)
 
@@ -164,6 +160,8 @@ hl.bind(mainMod .. " + mouse:276", smw.cycle_workspaces("next"))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----

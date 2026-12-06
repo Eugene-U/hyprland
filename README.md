@@ -110,7 +110,7 @@ env = {
 - `mako` — демон уведомлений;
 - `hyprglaze --output <монитор>` — шейдерные обои, отдельный экземпляр на каждый монитор
   из `localconf.monitors` (с задержкой 1 с, чтобы Hyprland успел подняться);
-- `eww --config ~/.config/eww open-many bar-left bar-right` — виджеты (два бара).
+- `~/.config/eww/scripts/start.sh <монитор> <индекс>` — виджеты (отдельный бар на каждый монитор).
 
 При старте (через таймер 1 с) и при смене фокуса монитора (`monitor.focused`) в `eww`
 отправляется переменная `active_monitor` с именем активного монитора.
@@ -138,6 +138,7 @@ env = {
 | `SUPER + R` | Меню приложений (`~/.config/wofi/launch.sh`) |
 | `SUPER + C` | Закрыть окно |
 | `SUPER + L` | Заблокировать экран (`hyprlock`, см. «Экран блокировки») |
+| `SUPER + P` | Скриншот области экрана в буфер обмена (`hyprshot`, см. «Скриншоты») |
 | `SUPER + F` | Полноэкранный режим (toggle) |
 | `SUPER + V` | Плавающее окно (toggle) |
 | `SUPER + SHIFT + E` | Выйти из Hyprland |
@@ -148,6 +149,21 @@ env = {
 | `SUPER + Mouse4` | Следующий воркспейс на активном мониторе |
 | `SUPER + ЛКМ` (drag) | Перетаскивание окна |
 | `SUPER + ПКМ` (drag) | Ресайз окна |
+
+## Скриншоты
+
+`SUPER + P` запускает `hyprshot` в режиме выделения области:
+
+```bash
+hyprshot -m region --clipboard-only
+```
+
+- экран затемняется — выделите область мышью, снимок сразу попадает в буфер обмена;
+- `Esc` или ПКМ во время выделения отменяют захват, буфер не меняется;
+- файл на диск не сохраняется (`--clipboard-only`);
+- после копирования `mako` показывает уведомление.
+
+`hyprshot` использует `grim`, `slurp` и `wl-copy`, поэтому работает нативно под Wayland.
 
 ## Правила окон
 
@@ -202,5 +218,6 @@ hyprglaze --output DP-1 &
 `hyprland`, `hyprglaze` (AUR `hyprglaze-git` или сборка из исходников;
 требует Hyprland 0.55+ с `hyprland.lua`), `hyprlock`, `kitty`, `wofi`, `mako`, `eww`,
 `hyprpolkitagent` (через systemd-пользовательский сервис),
-шрифт `JetBrainsMono Nerd Font` (для `hyprlock`), а также `git` — для установки
+`hyprshot` (снимки области в буфер обмена; подтягивает `grim`, `slurp`, `wl-clipboard`,
+`jq` и `libnotify`), шрифт `JetBrainsMono Nerd Font` (для `hyprlock`), а также `git` — для установки
 Lua-пакета `split-monitor-workspaces`.
